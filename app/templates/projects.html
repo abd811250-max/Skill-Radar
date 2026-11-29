@@ -5,7 +5,7 @@
 {% block content %}
 {% set gap_names = gaps|map(attribute='skill_name')|list %}
 
-<div class="content">
+<div class="content sr-page-enter">
   {{ page_header(
     'Project recommendations',
     'Hands-on portfolio projects tailored to ' ~ profile.career.name ~ ' and your current skill gaps.' if profile and profile.career else 'Select a target career to unlock personalized project recommendations.',
@@ -30,7 +30,8 @@
     <div class="project-grid">
       {% for recommendation in recommendations %}
         {% set project = recommendation.project %}
-        <article class="card project-card project-item-card"
+        <article class="card project-card project-item-card sr-stagger"
+                 style="--stagger:{{ loop.index0 if loop.index0 < 9 else 8 }}"
                  data-filter-value="{{ project.difficulty|lower }}"
                  data-search-text="{{ project.title }} {{ project.description }} {% for link in project.project_skills %}{{ link.skill.name }} {% endfor %}">
           <div class="between" style="align-items:flex-start">
@@ -40,12 +41,12 @@
             </span>
           </div>
 
-          <p style="margin:0">{{ project.description }}</p>
+          <p style="margin:0;color:var(--text-secondary)">{{ project.description }}</p>
 
           <div class="tag-list">
             {% for link in project.project_skills %}
               {% if link.skill.name in gap_names %}
-                <span class="badge amber" title="Addresses an identified skill gap">{{ link.skill.name }} · Gap focus</span>
+                <span class="badge amber" data-tooltip="Addresses an identified skill gap">{{ link.skill.name }} · Gap focus</span>
               {% else %}
                 <span class="skill-chip">{{ link.skill.name }}</span>
               {% endif %}
@@ -80,7 +81,8 @@
         'No recommendations available',
         'Choose a target career path so SkillRadar can match guided projects to your role and gaps.',
         'Choose career path',
-        url_for('careers.select_career')
+        url_for('careers.select_career'),
+        'projects'
       ) }}
     </div>
   {% endif %}

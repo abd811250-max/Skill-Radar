@@ -5,11 +5,12 @@
 {% block content %}
 {% set verified_count = assessments|selectattr('is_verified')|list|length %}
 {% set provisional_count = assessments|length - verified_count %}
+{% set categories = assessments|map(attribute='skill.category')|unique|sort|list %}
 
-<div class="content">
+<div class="content sr-page-enter">
   {{ page_header(
     'My skills',
-    'Review your self-ratings, quiz verifications, and combined skill levels.',
+    'Review your self-ratings, quiz verifications, and combined skill levels across categories.',
     'Update assessment',
     url_for('assessment.assessment'),
     'assessment',
@@ -18,93 +19,182 @@
   ) }}
 
   <div class="kpi-grid kpi-grid-3">
-    {{ kpi_card('Assessed Skills', assessments|length|string, 'Skills with a recorded rating', 'skills', '') }}
-    {{ kpi_card('Verified Skills', verified_count|string, '40% self-rating + 60% quiz score', 'assessment', 'green', 'positive' if verified_count else '') }}
-    {{ kpi_card('Provisional Skills', provisional_count|string, 'Take quizzes to verify these levels', 'quiz', 'amber', 'warning' if provisional_count else 'positive', url_for('assessment.quizzes') if provisional_count else None) }}
+    {{ kpi_card('Assessed Skills', assessments|length|string, 'Skills with a recorded rating', 'skills', '', '', None, 0) }}
+    {{ kpi_card('Verified Skills', verified_count|string, '40% self-rating + 60% quiz score', 'assessment', 'green', 'positive' if verified_count else '', None, 1) }}
+    {{ kpi_card('Provisional Skills', provisional_count|string, 'Take quizzes to verify these levels', 'quiz', 'amber', 'warning' if provisional_count else 'positive', url_for('assessment.quizzes') if provisional_count else None, 2) }}
   </div>
 
   {% if assessments %}
-    <div class="toolbar" data-filter-group=".skill-row" data-filter-empty="#skillsFilterEmpty">
+    <div class="skills-float-bar" aria-label="Your top assessed skills">
+      {% for item in assessments|sort(attribute='final_level', reverse=True) %}
+        {% if loop.index <= 6 %}
+          <span class="sr-skill-badge sr-glass sr-float" style="--float-dur:{{ 6.6 + (loop.index0 * 0.5) }}s;--float-delay:-{{ loop.index0 * 0.6 }}s" data-tooltip="{{ 'Quiz-verified' if item.is_verified else 'Provisional self-rating' }}">
+            <span class="sr-skill-badge-icon {{ 'green' if item.is_verified else 'amber' }}">{{ icon('check' if item.is_verified else 'skills', 12) }}</span>
+            <span>{{ item.skill.name }} · {{ item.final_level }}/5</span>
+          </span>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <div class="toolbar" data-filter-group=".skill-filter-item" data-filter-empty="#skillsFilterEmpty">
       <div class="filter-pills">
         <button type="button" class="filter-pill active" data-filter="all">All ({{ assessments|length }})</button>
         <button type="button" class="filter-pill" data-filter="verified">Verified ({{ verified_count }})</button>
         <button type="button" class="filter-pill" data-filter="provisional">Provisional ({{ provisional_count }})</button>
+        {% for cat in categories %}
+          <button type="button" class="filter-pill" data-filter="{{ cat|lower }}">{{ cat }}</button>
+        {% endfor %}
       </div>
-      <input type="search" class="search-input-inline" placeholder="Filter skills by name or category..." data-filter-search aria-label="Filter skills">
+      <div class="cluster">
+        <input type="search" class="search-input-inline" placeholder="Filter skills by name or category..." data-filter-search aria-label="Filter skills">
+        <div class="sr-tabs" data-tab-group=".skills-view-panel" role="tablist" aria-label="Skills view mode">
+          <button type="button" class="sr-tab active" data-tab-target="skillsCardsView" role="tab" aria-selected="true">Cards</button>
+          <button type="button" class="sr-tab" data-tab-target="skillsTableView" role="tab" aria-selected="false">Table</button>
+        </div>
+      </div>
     </div>
 
-    <div class="card table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Skill</th>
-            <th>Self level</th>
-            <th>Quiz level</th>
-            <th>Final level</th>
-            <th>Status</th>
-            <th>Details</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for item in assessments %}
-            <tr class="skill-row"
-                data-filter-value="{{ 'verified' if item.is_verified else 'provisional' }}"
-                data-search-text="{{ item.skill.name }} {{ item.skill.category }}">
-              <td>
-                <strong>{{ item.skill.name }}</strong>
-                <div class="muted" style="font-size:12px">{{ item.skill.category }}</div>
-              </td>
-              <td>{{ item.self_level }}/5</td>
-              <td>{{ item.quiz_level ~ '/5' if item.quiz_level is not none else '—' }}</td>
-              <td>
-                <div class="cluster" style="gap:8px">
-                  <strong>{{ item.final_level }}/5</strong>
-                  <div class="progress-track {{ 'green' if item.is_verified else 'amber' }}" style="width:72px">
-                    <span style="width:{{ (item.final_level / 5 * 100)|round(0) }}%"></span>
-                  </div>
+    <div id="skillsCardsView" class="skills-view-panel">
+      <div class="skills-card-grid">
+        {% for item in assessments %}
+          {% set pct = (item.final_level / 5 * 100)|round(0) %}
+          <article class="card skill-card skill-filter-item sr-stagger"
+                   style="--stagger:{{ loop.index0 if loop.index0 < 9 else 8 }}"
+                   data-filter-value="{{ 'verified' if item.is_verified else 'provisional' }}"
+                   data-filter-extra="{{ item.skill.category|lower }}"
+                   data-search-text="{{ item.skill.name }} {{ item.skill.category }}">
+            <div class="between" style="align-items:flex-start">
+              <div>
+                <h3 style="margin:0 0 6px;font-size:16.5px">{{ item.skill.name }}</h3>
+                <span class="badge neutral">{{ item.skill.category }}</span>
+              </div>
+              {% if item.is_verified %}
+                <span class="badge green" data-tooltip="Verified via self + quiz score">{{ icon('check', 12) }} Verified</span>
+              {% else %}
+                <span class="badge amber" data-tooltip="Take a quiz to verify this rating">Provisional</span>
+              {% endif %}
+            </div>
+
+            <div>
+              <div class="between" style="margin-bottom:6px;font-size:13px">
+                <span class="muted">Combined level</span>
+                <strong class="tabular-nums" data-count>{{ item.final_level }}/5</strong>
+              </div>
+              <div class="progress-track {{ 'green' if item.is_verified else 'amber' }}">
+                <span data-progress="{{ pct }}"></span>
+              </div>
+            </div>
+
+            <div class="cluster" style="justify-content:space-between;font-size:12.5px;padding-top:4px">
+              <span class="skill-chip">Self: {{ item.self_level }}/5</span>
+              <span class="skill-chip">Quiz: {{ item.quiz_level ~ '/5' if item.quiz_level is not none else 'Pending' }}</span>
+            </div>
+
+            <div style="margin-top:auto">
+              <button type="button"
+                      class="expand-toggle"
+                      data-expand-target="skill-card-detail-{{ item.id }}"
+                      data-label-show="Show breakdown"
+                      data-label-hide="Hide breakdown"
+                      aria-expanded="false">Show breakdown</button>
+              <div id="skill-card-detail-{{ item.id }}" class="expand-panel" hidden>
+                <p style="margin:0 0 8px">{{ item.skill.description or 'Applied skill proficiency.' }}</p>
+                <div class="muted" style="font-size:12px;margin-bottom:10px">
+                  {% if item.is_verified %}
+                    Formula: (0.40 &times; {{ item.self_level }}) + (0.60 &times; {{ item.quiz_level }}) &rarr; {{ item.final_level }}/5
+                  {% else %}
+                    Unverified: awaiting skill quiz (currently equals self-rating {{ item.self_level }}/5)
+                  {% endif %}
                 </div>
-              </td>
-              <td>
-                {% if item.is_verified %}
-                  <span class="badge green">Verified</span>
-                {% else %}
-                  <span class="badge amber">Provisional</span>
-                {% endif %}
-              </td>
-              <td>
-                <button type="button"
-                        class="expand-toggle"
-                        data-expand-target="skill-detail-{{ item.id }}"
-                        data-label-show="Show details"
-                        data-label-hide="Hide details"
-                        aria-expanded="false">Show details</button>
-                <div id="skill-detail-{{ item.id }}" class="expand-panel" hidden>
-                  <p style="margin:0 0 8px">{{ item.skill.description or 'Applied skill proficiency.' }}</p>
-                  <div class="cluster" style="justify-content:space-between;font-size:12px">
-                    <span class="muted">
-                      {% if item.is_verified %}
-                        Formula: (0.40 × {{ item.self_level }}) + (0.60 × {{ item.quiz_level }}) → {{ item.final_level }}/5
-                      {% else %}
-                        Unverified: awaiting skill quiz (currently equals self-rating {{ item.self_level }}/5)
-                      {% endif %}
-                    </span>
-                    <span class="muted">Updated {{ item.updated_at.strftime('%d %b %Y') }}</span>
-                  </div>
-                  <div class="cluster mt-16" style="margin-top:10px">
-                    <a class="button ghost small" href="{{ url_for('assessment.assessment') }}">Update self-rating</a>
-                    {% if not item.is_verified %}
-                      <a class="button primary small" href="{{ url_for('assessment.quizzes') }}">Verify with quiz</a>
-                    {% endif %}
-                  </div>
+                <div class="cluster">
+                  <a class="button ghost small" href="{{ url_for('assessment.assessment') }}">Update rating</a>
+                  {% if not item.is_verified %}
+                    <a class="button primary small" href="{{ url_for('assessment.quizzes') }}">Verify with quiz</a>
+                  {% endif %}
                 </div>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-      <div id="skillsFilterEmpty" hidden>
-        {{ empty_state('No matching skills', 'Try clearing your filter or search term.') }}
+              </div>
+            </div>
+          </article>
+        {% endfor %}
       </div>
+    </div>
+
+    <div id="skillsTableView" class="skills-view-panel" hidden>
+      <div class="card table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Skill</th>
+              <th>Self level</th>
+              <th>Quiz level</th>
+              <th>Final level</th>
+              <th>Status</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in assessments %}
+              <tr class="skill-row skill-filter-item"
+                  data-filter-value="{{ 'verified' if item.is_verified else 'provisional' }}"
+                  data-filter-extra="{{ item.skill.category|lower }}"
+                  data-search-text="{{ item.skill.name }} {{ item.skill.category }}">
+                <td>
+                  <strong>{{ item.skill.name }}</strong>
+                  <div class="muted" style="font-size:12px">{{ item.skill.category }}</div>
+                </td>
+                <td class="tabular-nums">{{ item.self_level }}/5</td>
+                <td class="tabular-nums">{{ item.quiz_level ~ '/5' if item.quiz_level is not none else '—' }}</td>
+                <td>
+                  <div class="cluster" style="gap:8px">
+                    <strong class="tabular-nums">{{ item.final_level }}/5</strong>
+                    <div class="progress-track {{ 'green' if item.is_verified else 'amber' }}" style="width:72px">
+                      <span data-progress="{{ (item.final_level / 5 * 100)|round(0) }}"></span>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  {% if item.is_verified %}
+                    <span class="badge green">Verified</span>
+                  {% else %}
+                    <span class="badge amber">Provisional</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <button type="button"
+                          class="expand-toggle"
+                          data-expand-target="skill-detail-{{ item.id }}"
+                          data-label-show="Show details"
+                          data-label-hide="Hide details"
+                          aria-expanded="false">Show details</button>
+                  <div id="skill-detail-{{ item.id }}" class="expand-panel" hidden>
+                    <p style="margin:0 0 8px">{{ item.skill.description or 'Applied skill proficiency.' }}</p>
+                    <div class="cluster" style="justify-content:space-between;font-size:12px">
+                      <span class="muted">
+                        {% if item.is_verified %}
+                          Formula: (0.40 × {{ item.self_level }}) + (0.60 × {{ item.quiz_level }}) → {{ item.final_level }}/5
+                        {% else %}
+                          Unverified: awaiting skill quiz (currently equals self-rating {{ item.self_level }}/5)
+                        {% endif %}
+                      </span>
+                      <span class="muted">Updated {{ item.updated_at.strftime('%d %b %Y') }}</span>
+                    </div>
+                    <div class="cluster mt-16" style="margin-top:10px">
+                      <a class="button ghost small" href="{{ url_for('assessment.assessment') }}">Update self-rating</a>
+                      {% if not item.is_verified %}
+                        <a class="button primary small" href="{{ url_for('assessment.quizzes') }}">Verify with quiz</a>
+                      {% endif %}
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="skillsFilterEmpty" class="card mt-16" hidden>
+      {{ empty_state('No matching skills', 'Try clearing your filter or search term.') }}
     </div>
   {% else %}
     <div class="card">
@@ -112,7 +202,8 @@
         'No skills assessed yet',
         'Complete a self-assessment or take a skill quiz to build your verified skill profile.',
         'Start skill assessment',
-        url_for('assessment.assessment')
+        url_for('assessment.assessment'),
+        'assessment'
       ) }}
     </div>
   {% endif %}

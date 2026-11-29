@@ -1,8 +1,48 @@
 {% extends "base.html" %}
+{% from "macros/ui.html" import icon %}
 {% block title %}Login - SkillRadar{% endblock %}
 
 {% block content %}
 <section class="auth-page">
+  <div class="sr-float-scene" aria-hidden="true">
+    <div class="sr-parallax" data-parallax="-16" style="position:absolute;top:10%;left:8%">
+      <div class="sr-orb sr-orb-indigo" style="width:300px;height:300px;--orb-dur:18s"></div>
+    </div>
+    <div class="sr-parallax" data-parallax="18" style="position:absolute;bottom:8%;right:8%">
+      <div class="sr-orb sr-orb-cyan" style="width:280px;height:280px;--orb-dur:21s;--orb-delay:-4s"></div>
+    </div>
+    <div class="sr-parallax sr-float-tablet-hide" data-parallax="12" style="position:absolute;top:18%;right:14%">
+      <div class="sr-geo-ring" style="width:74px;height:74px;--geo-dur:28s"></div>
+    </div>
+    <span class="sr-particle" style="top:24%;left:18%;--p-size:6px;--p-dur:6.4s"></span>
+    <span class="sr-particle cyan" style="bottom:22%;right:20%;--p-size:6px;--p-dur:7.2s;--p-delay:-2s"></span>
+  </div>
+
+  <div class="auth-float-badge sr-parallax sr-float-desktop-only" data-parallax="12" style="top:18%;left:10%">
+    <span class="sr-skill-badge sr-glass sr-float" style="--float-dur:7.4s">
+      <span class="sr-skill-badge-icon">{{ icon('skills', 12) }}</span>
+      <span>Python</span>
+    </span>
+  </div>
+  <div class="auth-float-badge sr-parallax sr-float-desktop-only" data-parallax="-14" style="bottom:20%;left:12%">
+    <span class="sr-skill-badge sr-glass sr-float-reverse" style="--float-dur:8.2s;--float-delay:-2s">
+      <span class="sr-skill-badge-icon cyan">{{ icon('match', 12) }}</span>
+      <span>Machine Learning</span>
+    </span>
+  </div>
+  <div class="auth-float-badge sr-parallax sr-float-desktop-only" data-parallax="-12" style="top:22%;right:10%">
+    <span class="sr-skill-badge sr-glass sr-float-reverse" style="--float-dur:7.8s;--float-delay:-1s">
+      <span class="sr-skill-badge-icon green">{{ icon('roadmap', 12) }}</span>
+      <span>Data Structures</span>
+    </span>
+  </div>
+  <div class="auth-float-badge sr-parallax sr-float-desktop-only" data-parallax="14" style="bottom:18%;right:12%">
+    <span class="sr-skill-badge sr-glass sr-float" style="--float-dur:6.8s;--float-delay:-3s">
+      <span class="sr-skill-badge-icon amber">{{ icon('assessment', 12) }}</span>
+      <span>Problem Solving</span>
+    </span>
+  </div>
+
   <form class="auth-card" method="post" data-enhance-form novalidate>
     <a class="brand" href="{{ url_for('auth.landing') }}">
       <span class="brand-mark">S</span>
@@ -14,17 +54,21 @@
     <label>
       Email address
       <input type="email" name="email" placeholder="you@college.edu" required autocomplete="email">
+      <span class="field-hint">Use your registered student email address.</span>
     </label>
 
     <label>
       Password
       <div class="input-password-wrap">
         <input id="loginPassword" type="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
-        <button class="password-toggle" type="button" data-toggle-password="loginPassword" aria-label="Toggle password visibility" aria-pressed="false">Show</button>
+        <button class="password-toggle" type="button" data-toggle-password="loginPassword" data-icon-toggle="1" aria-label="Toggle password visibility" aria-pressed="false" data-tooltip="Show or hide password"></button>
       </div>
     </label>
 
-    <button class="button primary full mt-16" type="submit" data-loading-text="Signing in...">Log in</button>
+    <button class="button primary full mt-16" type="submit" data-loading-text="Signing in...">
+      <span>Log in</span>
+      {{ icon('arrow-right', 15) }}
+    </button>
 
     <div class="auth-footer-links">
       <span>New to SkillRadar? <a href="{{ url_for('auth.register') }}">Create an account</a></span>

@@ -7,7 +7,7 @@
 {% set completed_tasks = roadmap|selectattr('status', 'equalto', 'Completed')|list|length %}
 {% set unique_skills = assessments|map(attribute='skill.name')|unique|list %}
 
-<div class="content">
+<div class="content sr-page-enter">
   {{ page_header(
     'Progress & assessment history',
     'Track your skill assessment changes over time and roadmap milestone completion.',
@@ -19,12 +19,12 @@
   ) }}
 
   <div class="kpi-grid kpi-grid-3">
-    {{ kpi_card('Learning Progress', roadmap_progress|string ~ '%', completed_tasks ~ ' of ' ~ roadmap|length ~ ' roadmap tasks completed' if roadmap else 'No roadmap tasks yet', 'roadmap', 'cyan', 'positive' if roadmap_progress >= 50 else '') }}
-    {{ kpi_card('Completed Milestones', completed_tasks|string, 'Finished roadmap items', 'assessment', 'green', 'positive' if completed_tasks else '') }}
-    {{ kpi_card('Assessment Records', assessments|length|string, 'Historical snapshots logged', 'progress', '') }}
+    {{ kpi_card('Learning Progress', roadmap_progress|string ~ '%', completed_tasks ~ ' of ' ~ roadmap|length ~ ' roadmap tasks completed' if roadmap else 'No roadmap tasks yet', 'roadmap', 'cyan', 'positive' if roadmap_progress >= 50 else '', None, 0) }}
+    {{ kpi_card('Completed Milestones', completed_tasks|string, 'Finished roadmap items', 'assessment', 'green', 'positive' if completed_tasks else '', None, 1) }}
+    {{ kpi_card('Assessment Records', assessments|length|string, 'Historical snapshots logged', 'progress', '', '', None, 2) }}
   </div>
 
-  <article class="card card-pad chart-card mb-20">
+  <article class="card card-pad card-interactive chart-card mb-20 sr-stagger" style="--stagger:3">
     <div class="card-header">
       <div>
         <h2>Historical Skill Trends</h2>
@@ -41,7 +41,8 @@
     </div>
 
     {% if assessments %}
-      <div class="chart-wrap">
+      <div class="chart-wrap is-loading">
+        <div class="chart-skeleton skeleton" aria-hidden="true"></div>
         <canvas id="historyChart" aria-label="Assessment history trend chart"></canvas>
       </div>
     {% else %}
@@ -49,12 +50,13 @@
         'No trend data yet',
         'Complete a self-assessment or quiz to start tracking your skill level progression over time.',
         'Start assessment',
-        url_for('assessment.assessment')
+        url_for('assessment.assessment'),
+        'progress'
       ) }}
     {% endif %}
   </article>
 
-  <article class="card table-wrap">
+  <article class="card table-wrap" data-reveal>
     <div class="card-pad between" style="border-bottom:1px solid var(--border);flex-wrap:wrap">
       <div>
         <h2 style="margin:0;font-size:16px">Assessment History Log</h2>
@@ -91,14 +93,14 @@
             <tr class="history-row"
                 data-filter-value="{{ 'verified' if is_verified else 'provisional' }}"
                 data-search-text="{{ item.skill.name }}">
-              <td class="muted">{{ assessments|length - loop.index0 }}</td>
+              <td class="muted tabular-nums">{{ assessments|length - loop.index0 }}</td>
               <td><strong>{{ item.skill.name }}</strong></td>
-              <td>{{ item.self_level }}/5</td>
-              <td>{{ item.quiz_level ~ '/5' if is_verified else '—' }}</td>
+              <td class="tabular-nums">{{ item.self_level }}/5</td>
+              <td class="tabular-nums">{{ item.quiz_level ~ '/5' if is_verified else '—' }}</td>
               <td><span class="badge {{ 'green' if is_verified else 'neutral' }}">{{ item.final_level }}/5</span></td>
               <td>
                 {% if is_verified %}
-                  <span class="badge green">Quiz verified</span>
+                  <span class="badge green">{{ icon('check', 12) }} Quiz verified</span>
                 {% else %}
                   <span class="badge amber">Self-rating</span>
                 {% endif %}
@@ -112,7 +114,7 @@
         {{ empty_state('No matching history records', 'Try clearing your filter or search query.') }}
       </div>
     {% else %}
-      {{ empty_state('No assessment history yet', 'Assessment snapshots are saved automatically whenever you rate a skill or finish a quiz.') }}
+      {{ empty_state('No assessment history yet', 'Assessment snapshots are saved automatically whenever you rate a skill or finish a quiz.', None, None, 'progress') }}
     {% endif %}
   </article>
 </div>

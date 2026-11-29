@@ -3,7 +3,7 @@
 {% block title %}{{ quiz.title }} - SkillRadar{% endblock %}
 
 {% block content %}
-<div class="content quiz-workspace">
+<div class="content quiz-workspace sr-page-enter">
   {{ page_header(
     quiz.title,
     'Select one answer for each question. Each quiz can only be submitted once.',
@@ -15,7 +15,7 @@
   <div class="card quiz-progress-bar">
     <div class="between" style="margin-bottom:8px">
       <strong style="font-size:13px">Completion progress</strong>
-      <span class="muted" id="quizProgressLabel" style="font-size:13px;font-weight:600">0 of {{ quiz.questions|length }} answered</span>
+      <span class="muted tabular-nums" id="quizProgressLabel" style="font-size:13px;font-weight:600">0 of {{ quiz.questions|length }} answered</span>
     </div>
     <div class="progress-track cyan">
       <span id="quizProgressFill" style="width:0%"></span>
@@ -32,7 +32,7 @@
         data-confirm-ok="Submit quiz"
         novalidate>
     {% for question in quiz.questions %}
-      <fieldset class="card question-block">
+      <fieldset class="card question-block sr-stagger" style="--stagger:{{ loop.index0 if loop.index0 < 8 else 7 }}">
         <legend>{{ loop.index }}. {{ question.text }}</legend>
         <div class="quiz-options">
           {% for option in question.options %}
@@ -49,7 +49,10 @@
       <span class="muted" style="font-size:13px">Make sure all {{ quiz.questions|length }} questions are selected before submitting.</span>
       <div class="cluster">
         <a class="button ghost" href="{{ url_for('assessment.quizzes') }}">Cancel</a>
-        <button class="button primary" type="submit" data-loading-text="Grading quiz...">Submit quiz</button>
+        <button class="button primary" type="submit" data-loading-text="Grading quiz...">
+          <span>Submit quiz</span>
+          {{ icon('check', 15) }}
+        </button>
       </div>
     </div>
   </form>
@@ -72,8 +75,14 @@
     });
     const count = answered.size;
     const pct = total ? Math.round((count / total) * 100) : 0;
-    if (label) label.textContent = `${count} of ${total} answered`;
-    if (fill) fill.style.width = `${pct}%`;
+    if (label) label.textContent = `${count} of ${total} answered (${pct}%)`;
+    if (fill) {
+      fill.style.width = `${pct}%`;
+      if (pct === 100 && fill.parentElement) {
+        fill.parentElement.classList.remove("cyan");
+        fill.parentElement.classList.add("green");
+      }
+    }
 
     form.querySelectorAll(".quiz-option").forEach((opt) => opt.classList.remove("is-selected"));
     form.querySelectorAll('input[type="radio"]:checked').forEach((input) => {

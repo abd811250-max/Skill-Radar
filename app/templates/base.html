@@ -5,6 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}SkillRadar{% endblock %}</title>
+  <script>document.documentElement.classList.add("js-ready");</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
@@ -32,7 +33,7 @@
           <span class="brand-mark">S</span>
           <span class="brand-text">SkillRadar</span>
         </a>
-        <button class="sidebar-toggle" id="sidebarCollapseBtn" type="button" aria-label="Toggle sidebar" title="Collapse or expand sidebar">
+        <button class="sidebar-toggle" id="sidebarCollapseBtn" type="button" aria-label="Toggle sidebar" data-tooltip="Collapse / Expand sidebar" data-tooltip-pos="right">
           {{ icon('chevron-left', 16) }}
         </button>
         <button class="sidebar-mobile-close" id="sidebarMobileClose" type="button" aria-label="Close navigation">
@@ -110,6 +111,17 @@
     </aside>
 
     <main class="app-main">
+      <div class="app-ambient-scene" aria-hidden="true">
+        <div class="sr-parallax" data-parallax="-12" style="position:absolute;top:4%;right:6%">
+          <div class="sr-orb sr-orb-indigo" style="width:320px;height:320px;opacity:0.28;--orb-dur:22s"></div>
+        </div>
+        <div class="sr-parallax sr-float-tablet-hide" data-parallax="14" style="position:absolute;bottom:8%;left:8%">
+          <div class="sr-orb sr-orb-cyan" style="width:260px;height:260px;opacity:0.24;--orb-dur:25s;--orb-delay:-6s"></div>
+        </div>
+        <div class="sr-parallax sr-float-desktop-only" data-parallax="10" style="position:absolute;top:42%;right:14%">
+          <div class="sr-geo-ring" style="width:76px;height:76px;opacity:0.55;--geo-dur:36s"></div>
+        </div>
+      </div>
       <header class="topbar">
         <div class="topbar-left">
           <button class="menu-button" id="mobileMenuBtn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
@@ -141,14 +153,39 @@
           </nav>
         </div>
         <div class="topbar-right">
-          <a class="topbar-pill" href="{{ url_for('assessment.quizzes') }}">
+          <a class="topbar-pill" href="{{ url_for('assessment.quizzes') }}" data-tooltip="Verify your skills with quizzes">
             {{ icon('quiz', 14) }}
             <span>Skill Quizzes</span>
           </a>
-          <a class="topbar-avatar-link" href="{{ url_for('auth.profile') }}">
-            <span class="user-avatar">{{ initials }}</span>
-            <span class="topbar-user-name">{{ user_name }}</span>
-          </a>
+          <div class="sr-dropdown">
+            <button class="topbar-avatar-link" type="button" data-dropdown-trigger aria-expanded="false" aria-haspopup="true">
+              <span class="user-avatar">{{ initials }}</span>
+              <span class="topbar-user-name">{{ user_name }}</span>
+              <span class="topbar-chevron">{{ icon('chevron-down', 14) }}</span>
+            </button>
+            <div class="sr-dropdown-menu" role="menu">
+              <div class="sr-dropdown-head">
+                <strong>{{ user_name }}</strong>
+                <span>Student workspace</span>
+              </div>
+              <a class="sr-dropdown-item" href="{{ url_for('auth.profile') }}" role="menuitem">
+                {{ icon('profile', 15) }}
+                <span>My Profile</span>
+              </a>
+              <a class="sr-dropdown-item" href="{{ url_for('dashboard.skills') }}" role="menuitem">
+                {{ icon('skills', 15) }}
+                <span>My Skills</span>
+              </a>
+              <a class="sr-dropdown-item" href="{{ url_for('dashboard.progress_page') }}" role="menuitem">
+                {{ icon('progress', 15) }}
+                <span>Progress History</span>
+              </a>
+              <a class="sr-dropdown-item danger" href="{{ url_for('auth.logout') }}" role="menuitem">
+                {{ icon('logout', 15) }}
+                <span>Log out</span>
+              </a>
+            </div>
+          </div>
         </div>
       </header>
   {% else %}

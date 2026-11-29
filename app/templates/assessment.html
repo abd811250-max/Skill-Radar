@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros/ui.html" import icon, page_header %}
+{% from "macros/ui.html" import icon, page_header, empty_state %}
 {% block title %}Skill Assessment - SkillRadar{% endblock %}
 
 {% block content %}
@@ -7,8 +7,9 @@
 {% set assessed_count = assessments|length %}
 {% set verified_count = assessments.values()|selectattr('is_verified')|list|length %}
 {% set completion_pct = ((assessed_count / total_skills) * 100)|round(1) if total_skills else 0 %}
+{% set categories = skills|map(attribute='category')|unique|sort|list %}
 
-<div class="content">
+<div class="content sr-page-enter">
   {{ page_header(
     'Skill assessment',
     'Rate your confidence from 1 (Beginner) to 5 (Expert), then verify with quizzes.',
@@ -19,16 +20,16 @@
     url_for('dashboard.skills')
   ) }}
 
-  <div class="card card-pad mb-16">
-    <div class="between mb-16" style="margin-bottom:10px">
+  <div class="card card-pad mb-20">
+    <div class="between mb-16" style="margin-bottom:10px;flex-wrap:wrap">
       <div>
         <strong>Assessment progress</strong>
         <span class="muted" style="margin-left:8px;font-size:13px">{{ assessed_count }} of {{ total_skills }} skills rated · {{ verified_count }} quiz-verified</span>
       </div>
-      <strong>{{ completion_pct }}%</strong>
+      <strong class="tabular-nums" data-count>{{ completion_pct }}%</strong>
     </div>
     <div class="progress-track {{ 'green' if completion_pct == 100 else '' }}">
-      <span style="width:{{ completion_pct }}%"></span>
+      <span data-progress="{{ completion_pct }}"></span>
     </div>
 
     <div class="rating-guide">
@@ -40,19 +41,34 @@
     </div>
   </div>
 
+  <div class="toolbar" data-filter-group=".assessment-card" data-filter-empty="#assessmentFilterEmpty">
+    <div class="filter-pills">
+      <button type="button" class="filter-pill active" data-filter="all">All ({{ total_skills }})</button>
+      <button type="button" class="filter-pill" data-filter="unassessed">Not assessed</button>
+      {% for cat in categories %}
+        <button type="button" class="filter-pill" data-filter="{{ cat|lower }}">{{ cat }}</button>
+      {% endfor %}
+    </div>
+    <input type="search" class="search-input-inline" placeholder="Search skills..." data-filter-search aria-label="Search skills">
+  </div>
+
   <div class="assessment-grid">
     {% for skill in skills %}
       {% set assessment = assessments.get(skill.id) %}
-      <article class="card assessment-card">
+      <article class="card assessment-card sr-stagger"
+               style="--stagger:{{ loop.index0 if loop.index0 < 9 else 8 }}"
+               data-filter-value="{{ skill.category|lower }}"
+               data-filter-extra="{{ 'assessed' if assessment else 'unassessed' }}"
+               data-search-text="{{ skill.name }} {{ skill.category }} {{ skill.description or '' }}">
         <div class="between" style="align-items:flex-start">
           <div>
             <h3 style="margin:0 0 4px">{{ skill.name }}</h3>
             <span class="badge neutral">{{ skill.category }}</span>
           </div>
           {% if assessment and assessment.is_verified %}
-            <span class="badge green">Verified · {{ assessment.final_level }}/5</span>
+            <span class="badge green" data-tooltip="Quiz-verified score">Verified · {{ assessment.final_level }}/5</span>
           {% elif assessment %}
-            <span class="badge amber">Provisional · {{ assessment.final_level }}/5</span>
+            <span class="badge amber" data-tooltip="Awaiting quiz verification">Provisional · {{ assessment.final_level }}/5</span>
           {% else %}
             <span class="badge neutral">Not assessed</span>
           {% endif %}
@@ -100,6 +116,10 @@
       </article>
     {% endfor %}
   </div>
+
+  <div id="assessmentFilterEmpty" class="card mt-16" hidden>
+    {{ empty_state('No matching skills', 'Try selecting another category or clearing your search.') }}
+  </div>
 </div>
 {% endblock %}
 
@@ -110,12 +130,17 @@
   document.querySelectorAll("[data-rating-form]").forEach((form) => {
     const labelEl = form.querySelector("[data-rating-label]");
     const pills = form.querySelectorAll(".rating-pill");
+    const submitBtn = form.querySelector('button[type="submit"]');
     form.querySelectorAll('input[name="self_level"]').forEach((radio) => {
       radio.addEventListener("change", () => {
         pills.forEach((p) => p.classList.remove("is-selected"));
         const pill = radio.closest(".rating-pill");
         if (pill) pill.classList.add("is-selected");
         if (labelEl) labelEl.textContent = labels[radio.value] || `Level ${radio.value}/5`;
+        if (submitBtn && submitBtn.classList.contains("ghost")) {
+          submitBtn.classList.remove("ghost");
+          submitBtn.classList.add("primary");
+        }
       });
     });
   });

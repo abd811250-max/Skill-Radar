@@ -1,8 +1,48 @@
 {% extends "base.html" %}
+{% from "macros/ui.html" import icon %}
 {% block title %}Create Account - SkillRadar{% endblock %}
 
 {% block content %}
 <section class="auth-page">
+  <div class="sr-float-scene" aria-hidden="true">
+    <div class="sr-parallax" data-parallax="-16" style="position:absolute;top:8%;left:6%">
+      <div class="sr-orb sr-orb-indigo" style="width:320px;height:320px;--orb-dur:19s"></div>
+    </div>
+    <div class="sr-parallax" data-parallax="18" style="position:absolute;bottom:6%;right:6%">
+      <div class="sr-orb sr-orb-cyan" style="width:300px;height:300px;--orb-dur:22s;--orb-delay:-5s"></div>
+    </div>
+    <div class="sr-parallax sr-float-tablet-hide" data-parallax="-12" style="position:absolute;bottom:22%;left:14%">
+      <div class="sr-geo-diamond" style="width:48px;height:48px;transform:rotate(20deg);--float-dur:10s"></div>
+    </div>
+    <span class="sr-particle" style="top:20%;right:18%;--p-size:6px;--p-dur:6.8s"></span>
+    <span class="sr-particle cyan" style="bottom:28%;left:18%;--p-size:5px;--p-dur:7.5s;--p-delay:-1.5s"></span>
+  </div>
+
+  <div class="auth-float-badge sr-parallax sr-float-desktop-only" data-parallax="12" style="top:16%;left:7%">
+    <span class="sr-skill-badge sr-glass sr-float" style="--float-dur:7.2s">
+      <span class="sr-skill-badge-icon cyan">{{ icon('sparkles', 12) }}</span>
+      <span>Artificial Intelligence</span>
+    </span>
+  </div>
+  <div class="auth-float-badge sr-parallax sr-float-desktop-only" data-parallax="-13" style="bottom:18%;left:8%">
+    <span class="sr-skill-badge sr-glass sr-float-reverse" style="--float-dur:8s;--float-delay:-2s">
+      <span class="sr-skill-badge-icon">{{ icon('skills', 12) }}</span>
+      <span>Python</span>
+    </span>
+  </div>
+  <div class="auth-float-badge sr-parallax sr-float-desktop-only" data-parallax="-12" style="top:20%;right:7%">
+    <span class="sr-skill-badge sr-glass sr-float-reverse" style="--float-dur:7.6s;--float-delay:-1s">
+      <span class="sr-skill-badge-icon green">{{ icon('roadmap', 12) }}</span>
+      <span>Data Structures</span>
+    </span>
+  </div>
+  <div class="auth-float-badge sr-parallax sr-float-desktop-only" data-parallax="14" style="bottom:16%;right:8%">
+    <span class="sr-skill-badge sr-glass sr-float" style="--float-dur:6.9s;--float-delay:-3s">
+      <span class="sr-skill-badge-icon cyan">{{ icon('profile', 12) }}</span>
+      <span>Communication</span>
+    </span>
+  </div>
+
   <form class="auth-card auth-card-wide" method="post" data-enhance-form novalidate>
     <a class="brand" href="{{ url_for('auth.landing') }}">
       <span class="brand-mark">S</span>
@@ -20,13 +60,17 @@
     <label>
       Email address
       <input type="email" name="email" placeholder="you@college.edu" required autocomplete="email">
+      <span class="field-hint">We will use this to save your skill profile and quizzes.</span>
     </label>
 
     <label>
       Password
       <div class="input-password-wrap">
         <input id="registerPassword" type="password" name="password" placeholder="Create a strong password" minlength="8" required autocomplete="new-password">
-        <button class="password-toggle" type="button" data-toggle-password="registerPassword" aria-label="Toggle password visibility" aria-pressed="false">Show</button>
+        <button class="password-toggle" type="button" data-toggle-password="registerPassword" data-icon-toggle="1" aria-label="Toggle password visibility" aria-pressed="false" data-tooltip="Show or hide password"></button>
+      </div>
+      <div class="progress-track mt-16" style="margin-top:8px;height:5px" aria-hidden="true">
+        <span id="passwordStrengthBar" style="width:0%"></span>
       </div>
       <span class="field-hint" id="passwordStrengthHint">Must be at least 8 characters.</span>
     </label>
@@ -56,7 +100,10 @@
       </select>
     </label>
 
-    <button class="button primary full mt-16" type="submit" data-loading-text="Creating account...">Create account</button>
+    <button class="button primary full mt-16" type="submit" data-loading-text="Creating account...">
+      <span>Create account</span>
+      {{ icon('arrow-right', 15) }}
+    </button>
 
     <div class="auth-footer-links">
       <span>Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></span>
@@ -71,18 +118,30 @@
 (function () {
   const pw = document.getElementById("registerPassword");
   const hint = document.getElementById("passwordStrengthHint");
+  const bar = document.getElementById("passwordStrengthBar");
   if (!pw || !hint) return;
   pw.addEventListener("input", () => {
-    const len = pw.value.length;
+    const val = pw.value;
+    const len = val.length;
+    const track = bar ? bar.parentElement : null;
     if (!len) {
       hint.textContent = "Must be at least 8 characters.";
       hint.className = "field-hint";
+      if (bar) bar.style.width = "0%";
+      if (track) track.className = "progress-track mt-16";
     } else if (len < 8) {
+      const pct = Math.round((len / 8) * 55);
       hint.textContent = `${8 - len} more character${8 - len === 1 ? "" : "s"} needed.`;
       hint.className = "field-hint invalid";
+      if (bar) bar.style.width = `${pct}%`;
+      if (track) track.className = "progress-track red mt-16";
     } else {
-      hint.textContent = "Password length looks good.";
+      const hasUpperOrNum = /[A-Z0-9]/.test(val);
+      const isStrong = len >= 10 && hasUpperOrNum;
+      hint.textContent = isStrong ? "Strong password." : "Password length looks good.";
       hint.className = "field-hint valid";
+      if (bar) bar.style.width = isStrong ? "100%" : "78%";
+      if (track) track.className = `progress-track ${isStrong ? "green" : "cyan"} mt-16`;
     }
   });
 })();

@@ -7,7 +7,7 @@
 {% set total_quizzes = quizzes|length %}
 {% set quiz_pct = ((completed_count / total_quizzes) * 100)|round(1) if total_quizzes else 0 %}
 
-<div class="content">
+<div class="content sr-page-enter">
   {{ page_header(
     'Skill quizzes',
     'Verify your knowledge once per skill. Quiz results carry 60% weight in your final skill score.',
@@ -17,15 +17,15 @@
   ) }}
 
   <div class="card card-pad mb-16">
-    <div class="between" style="margin-bottom:10px">
+    <div class="between" style="margin-bottom:10px;flex-wrap:wrap">
       <div>
         <strong>Verification progress</strong>
         <span class="muted" style="margin-left:8px;font-size:13px">{{ completed_count }} of {{ total_quizzes }} quizzes completed</span>
       </div>
-      <strong>{{ quiz_pct }}%</strong>
+      <strong class="tabular-nums" data-count>{{ quiz_pct }}%</strong>
     </div>
     <div class="progress-track {{ 'green' if quiz_pct == 100 else 'cyan' }}">
-      <span style="width:{{ quiz_pct }}%"></span>
+      <span data-progress="{{ quiz_pct }}"></span>
     </div>
   </div>
 
@@ -41,13 +41,14 @@
   <div class="quiz-grid">
     {% for quiz in quizzes %}
       {% set done = quiz.id in attempted_ids %}
-      <article class="card quiz-card quiz-item-card"
+      <article class="card quiz-card quiz-item-card sr-stagger"
+               style="--stagger:{{ loop.index0 if loop.index0 < 9 else 8 }}"
                data-filter-value="{{ 'completed' if done else 'available' }}"
                data-search-text="{{ quiz.title }} {{ quiz.skill.name }} {{ quiz.skill.category }}">
         <div class="between" style="align-items:flex-start">
           <span class="badge neutral">{{ quiz.skill.category }}</span>
           {% if done %}
-            <span class="badge green">Completed</span>
+            <span class="badge green">{{ icon('check', 12) }} Completed</span>
           {% else %}
             <span class="badge cyan">Ready</span>
           {% endif %}
@@ -61,7 +62,10 @@
           {% if done %}
             <a class="button ghost small" href="{{ url_for('assessment.quiz_result', quiz_id=quiz.id) }}">View result</a>
           {% else %}
-            <a class="button primary small" href="{{ url_for('assessment.take_quiz', quiz_id=quiz.id) }}">Start quiz</a>
+            <a class="button primary small" href="{{ url_for('assessment.take_quiz', quiz_id=quiz.id) }}">
+              <span>Start quiz</span>
+              {{ icon('arrow-right', 13) }}
+            </a>
           {% endif %}
         </div>
       </article>

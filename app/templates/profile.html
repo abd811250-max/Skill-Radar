@@ -6,7 +6,7 @@
 {% set name_parts = profile.name.split() if profile and profile.name else [] %}
 {% set initials = (name_parts[0][0] ~ (name_parts[1][0] if name_parts|length > 1 else ''))|upper if name_parts else 'S' %}
 
-<div class="content">
+<div class="content sr-page-enter">
   {{ page_header(
     'Student profile',
     'Keep your academic details and career target aligned with your goals.',
@@ -16,7 +16,7 @@
   ) }}
 
   <div class="profile-layout">
-    <aside class="card card-pad">
+    <aside class="card card-pad card-interactive sr-stagger" style="--stagger:0">
       <div class="profile-summary-head">
         <span class="profile-avatar-lg">{{ initials }}</span>
         <div>
@@ -60,7 +60,7 @@
       </div>
     </aside>
 
-    <section class="card card-pad">
+    <section class="card card-pad sr-stagger" style="--stagger:1">
       <div class="card-header">
         <div>
           <h2>Account &amp; Academic Details</h2>
@@ -111,7 +111,10 @@
         </div>
 
         <div class="cluster mt-16">
-          <button class="button primary" type="submit" data-loading-text="Saving changes...">Save changes</button>
+          <button class="button primary" type="submit" data-loading-text="Saving changes...">
+            {{ icon('check', 15) }}
+            <span>Save changes</span>
+          </button>
           <a class="button ghost" href="{{ url_for('dashboard.overview') }}">Back to dashboard</a>
         </div>
       </form>

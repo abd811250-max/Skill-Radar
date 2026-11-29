@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% from "macros/ui.html" import icon, page_header, empty_state %}
+{% from "macros/ui.html" import icon, page_header, empty_state, circular_ring %}
 {% block title %}Career Match - SkillRadar{% endblock %}
 {% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>{% endblock %}
 
 {% block content %}
-<div class="content">
+<div class="content sr-page-enter">
   {{ page_header(
     'Career match',
     'Compatibility breakdown for ' ~ profile.career.name if profile and profile.career else 'Select a target career to calculate compatibility.',
@@ -17,36 +17,42 @@
 
   {% if profile and profile.career and calculation_rows %}
     <div class="match-hero-grid">
-      <article class="card match-score-box">
-        <div class="match-ring" style="--pct:{{ match }}">
-          <div class="match-ring-inner">
-            <strong>{{ match }}%</strong>
-            <span>Career Match</span>
+      <article class="card card-interactive match-score-box sr-stagger" style="--stagger:0;position:relative;overflow:hidden">
+        <div class="sr-float-scene" aria-hidden="true">
+          <div class="sr-parallax" data-parallax="10" style="position:absolute;top:-40px;left:-40px">
+            <div class="sr-orb sr-orb-indigo" style="width:180px;height:180px;opacity:0.26;--orb-dur:18s"></div>
+          </div>
+          <div class="sr-parallax sr-float-tablet-hide" data-parallax="-10" style="position:absolute;bottom:-40px;right:-40px">
+            <div class="sr-orb sr-orb-cyan" style="width:180px;height:180px;opacity:0.24;--orb-dur:21s;--orb-delay:-4s"></div>
           </div>
         </div>
-        <h2 style="margin:0 0 6px;font-size:19px">{{ profile.career.name }}</h2>
-        <p class="muted" style="margin:0 0 14px;font-size:13px">{{ profile.career.description }}</p>
-        <div class="cluster" style="justify-content:center">
-          <span class="badge green">{{ strengths|length }} on target</span>
-          <span class="badge {{ 'red' if gaps|length else 'neutral' }}">{{ gaps|length }} gap{{ 's' if gaps|length != 1 else '' }}</span>
+        <div class="sr-scene-content" style="display:flex;flex-direction:column;align-items:center">
+          {{ circular_ring(match, 'Career Match') }}
+          <h2 style="margin:0 0 6px;font-size:19px">{{ profile.career.name }}</h2>
+          <p class="muted" style="margin:0 0 14px;font-size:13px">{{ profile.career.description }}</p>
+          <div class="cluster" style="justify-content:center">
+            <span class="badge green">{{ strengths|length }} on target</span>
+            <span class="badge {{ 'red' if gaps|length else 'neutral' }}">{{ gaps|length }} gap{{ 's' if gaps|length != 1 else '' }}</span>
+          </div>
         </div>
       </article>
 
-      <article class="card card-pad chart-card">
+      <article class="card card-pad card-interactive chart-card sr-stagger" style="--stagger:1">
         <div class="card-header">
           <div>
             <h2>Current vs Required Skills</h2>
             <p class="card-subtitle">Skill levels benchmarked against {{ profile.career.name }} targets</p>
           </div>
-          <a class="card-link" href="{{ url_for('assessment.assessment') }}">Update ratings</a>
+          <a class="card-link" href="{{ url_for('assessment.assessment') }}">Update ratings {{ icon('arrow-right', 13) }}</a>
         </div>
-        <div class="chart-wrap">
+        <div class="chart-wrap is-loading">
+          <div class="chart-skeleton skeleton" aria-hidden="true"></div>
           <canvas id="matchChart" aria-label="Current vs target skill bar chart"></canvas>
         </div>
       </article>
     </div>
 
-    <article class="card table-wrap">
+    <article class="card table-wrap" data-reveal>
       <div class="card-pad between" style="border-bottom:1px solid var(--border)">
         <div>
           <h2 style="margin:0;font-size:16px">Weighted Compatibility Breakdown</h2>
@@ -78,20 +84,20 @@
             {% set pct = (row.ratio * 100)|round(1) %}
             <tr>
               <td><strong>{{ row.skill }}</strong></td>
-              <td>{{ row.current }}/5</td>
-              <td>{{ row.target }}/5</td>
+              <td class="tabular-nums">{{ row.current }}/5</td>
+              <td class="tabular-nums">{{ row.target }}/5</td>
               <td><span class="badge neutral">w={{ row.weight }}</span></td>
               <td>
                 <div class="cluster" style="gap:8px">
                   <div class="progress-track {{ 'green' if row.current >= row.target else 'amber' }}" style="width:90px">
-                    <span style="width:{{ pct }}%"></span>
+                    <span data-progress="{{ pct }}"></span>
                   </div>
-                  <span>{{ pct }}%</span>
+                  <span class="tabular-nums">{{ pct }}%</span>
                 </div>
               </td>
               <td>
                 {% if row.current >= row.target %}
-                  <span class="badge green">On target</span>
+                  <span class="badge green">{{ icon('check', 12) }} On target</span>
                 {% else %}
                   <span class="badge red">Gap {{ row.target - row.current }}</span>
                 {% endif %}
@@ -107,7 +113,8 @@
         'No target career selected',
         'Choose a career path first to calculate your weighted skill compatibility.',
         'Choose career path',
-        url_for('careers.select_career')
+        url_for('careers.select_career'),
+        'career'
       ) }}
     </div>
   {% endif %}

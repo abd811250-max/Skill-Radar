@@ -6,7 +6,7 @@
 {% set correct_total = responses.values()|selectattr('is_correct')|list|length %}
 {% set question_total = quiz.questions|length %}
 
-<div class="content quiz-workspace">
+<div class="content quiz-workspace sr-page-enter">
   {{ page_header(
     quiz.title ~ ' Result',
     'Completed on ' ~ attempt.attempted_at.strftime('%d %b %Y') ~ ' · Verified skill level updated automatically.',
@@ -18,20 +18,20 @@
   ) }}
 
   <div class="kpi-grid kpi-grid-3">
-    {{ kpi_card('Quiz Score', attempt.score|string ~ '%', correct_total ~ ' of ' ~ question_total ~ ' questions correct', 'quiz', 'cyan', 'positive' if attempt.score >= 60 else 'warning') }}
-    {{ kpi_card('Quiz Level', attempt.score_level|string ~ '/5', 'Mapped from percentage band', 'skills', '', 'positive' if attempt.score_level >= 3 else '') }}
-    {{ kpi_card('Skill Updated', quiz.skill.name, '60% quiz weight applied', 'assessment', 'green', 'positive', url_for('dashboard.skills')) }}
+    {{ kpi_card('Quiz Score', attempt.score|string ~ '%', correct_total ~ ' of ' ~ question_total ~ ' questions correct', 'quiz', 'cyan', 'positive' if attempt.score >= 60 else 'warning', None, 0) }}
+    {{ kpi_card('Quiz Level', attempt.score_level|string ~ '/5', 'Mapped from percentage band', 'skills', '', 'positive' if attempt.score_level >= 3 else '', None, 1) }}
+    {{ kpi_card('Skill Updated', quiz.skill.name, '60% quiz weight applied', 'assessment', 'green', 'positive', url_for('dashboard.skills'), 2) }}
   </div>
 
   <div class="stack-md">
     {% for question in quiz.questions %}
       {% set response = responses.get(question.id) %}
       {% set selected = response.selected_option_id if response else none %}
-      <article class="card card-pad">
+      <article class="card card-pad" data-reveal style="--reveal-delay:{{ loop.index0 if loop.index0 < 4 else 3 }}">
         <div class="between mb-16" style="margin-bottom:12px">
           <strong style="font-size:15px">{{ loop.index }}. {{ question.text }}</strong>
           {% if response and response.is_correct %}
-            <span class="badge green">Correct</span>
+            <span class="badge green">{{ icon('check', 12) }} Correct</span>
           {% else %}
             <span class="badge red">Incorrect</span>
           {% endif %}

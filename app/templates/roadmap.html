@@ -7,7 +7,7 @@
 {% set prog_count = items|selectattr('status', 'equalto', 'In Progress')|list|length %}
 {% set done_count = items|selectattr('status', 'equalto', 'Completed')|list|length %}
 
-<div class="content">
+<div class="content sr-page-enter">
   {{ page_header(
     'Learning roadmap',
     'Personalized milestones generated from your active career skill gaps.',
@@ -26,14 +26,14 @@
           <span class="muted" style="margin-left:8px;font-size:13px">{{ done_count }} of {{ items|length }} milestones completed</span>
         </div>
         <div class="cluster">
-          <span class="badge amber">{{ todo_count }} To Do</span>
-          <span class="badge cyan">{{ prog_count }} In Progress</span>
+          <span class="badge amber">{{ todo_count }} Upcoming</span>
+          <span class="badge cyan">{{ prog_count }} Ongoing</span>
           <span class="badge green">{{ done_count }} Completed</span>
-          <strong>{{ progress }}%</strong>
+          <strong class="tabular-nums" data-count>{{ progress }}%</strong>
         </div>
       </div>
       <div class="progress-track {{ 'green' if progress == 100 else 'cyan' }}">
-        <span style="width:{{ progress }}%"></span>
+        <span data-progress="{{ progress }}"></span>
       </div>
     </div>
 
@@ -50,21 +50,25 @@
     <div class="roadmap-timeline">
       {% for item in items %}
         {% set status_slug = item.status|lower|replace(' ', '-') %}
-        <article class="card milestone-card"
+        <article class="card milestone-card status-{{ status_slug }} sr-stagger"
+                 style="--stagger:{{ loop.index0 if loop.index0 < 8 else 7 }}"
                  data-filter-value="{{ item.status|lower }}"
                  data-search-text="{{ item.skill.name }} {{ item.topic }} {{ item.recommended_project }}">
           <span class="milestone-node {{ status_slug }}" aria-hidden="true"></span>
 
           <div class="milestone-head">
             <div>
-              <div class="cluster" style="gap:8px;margin-bottom:4px">
-                <span class="badge neutral">Step {{ loop.index }}</span>
+              <div class="cluster" style="gap:8px;margin-bottom:6px">
+                <span class="badge neutral">Milestone {{ loop.index }}</span>
                 <span class="badge {{ 'red' if item.priority >= 8 else 'indigo' }}">Priority {{ item.priority }}</span>
-                <span class="muted" style="font-size:12px">{{ item.estimated_duration }}</span>
+                <span class="muted" style="font-size:12px;display:inline-flex;align-items:center;gap:4px">
+                  {{ icon('clock', 12) }} {{ item.estimated_duration }}
+                </span>
               </div>
               <h3 style="margin:0 0 4px">{{ item.skill.name }} — {{ item.topic }}</h3>
             </div>
             <span class="badge {% if item.status == 'Completed' %}green{% elif item.status == 'In Progress' %}cyan{% else %}amber{% endif %}">
+              {% if item.status == 'Completed' %}{{ icon('check', 12) }}{% endif %}
               {{ item.status }}
             </span>
           </div>
@@ -97,7 +101,10 @@
             {% if item.status != 'Completed' %}
               <form method="post" action="{{ url_for('roadmap.update_status', item_id=item.id) }}" data-enhance-form>
                 <input type="hidden" name="status" value="Completed">
-                <button class="button ghost small" type="submit" data-loading-text="Updating...">Mark completed</button>
+                <button class="button ghost small" type="submit" data-loading-text="Updating...">
+                  {{ icon('check', 13) }}
+                  <span>Mark completed</span>
+                </button>
               </form>
             {% endif %}
           </div>
@@ -114,7 +121,8 @@
         'No roadmap items yet',
         'Select a target career and assess your skills to generate a personalized learning roadmap.',
         'Choose career path',
-        url_for('careers.select_career')
+        url_for('careers.select_career'),
+        'roadmap'
       ) }}
     </div>
   {% endif %}

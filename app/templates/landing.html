@@ -1,20 +1,325 @@
 {% extends "base.html" %}
+{% from "macros/ui.html" import icon %}
 {% block title %}SkillRadar - Student Skill Intelligence{% endblock %}
+
 {% block content %}
 <section class="landing">
-  <nav class="public-nav"><a class="brand" href="/"><span class="brand-mark">S</span><span>SkillRadar</span></a><div><a class="button ghost" href="{{ url_for('auth.login') }}">Log in</a><a class="button primary" href="{{ url_for('auth.register') }}">Get started</a></div></nav>
-  <div class="hero">
-    <div>
-      <span class="eyebrow">STUDENT SKILL INTELLIGENCE</span>
-      <h1>Know your skills.<br><span>Close the gaps.</span></h1>
-      <p>Discover your career readiness, identify what to learn next, and turn personalized insights into measurable progress.</p>
-      <div class="hero-actions"><a class="button primary" href="{{ url_for('auth.register') }}">Build your skill profile</a><a class="button ghost" href="{{ url_for('auth.login') }}">View dashboard</a></div>
+  <div class="landing-grid-bg" aria-hidden="true"></div>
+
+  <div class="sr-float-scene" aria-hidden="true">
+    <div class="sr-parallax" data-parallax="-18" style="position:absolute;top:6%;left:5%">
+      <div class="sr-orb sr-orb-indigo" style="width:340px;height:340px;--orb-dur:19s"></div>
     </div>
-    <div class="hero-card">
-      <div class="hero-card-head"><span>Career readiness</span><strong>72%</strong></div>
-      <div class="mock-chart"><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="mock-skills"><span>Python <b>Advanced</b></span><span>SQL <b>Intermediate</b></span><span>Statistics <b>Developing</b></span></div>
+    <div class="sr-parallax" data-parallax="22" style="position:absolute;top:14%;right:4%">
+      <div class="sr-orb sr-orb-cyan" style="width:320px;height:320px;--orb-dur:22s;--orb-delay:-5s"></div>
+    </div>
+    <div class="sr-parallax sr-float-desktop-only" data-parallax="-14" style="position:absolute;bottom:18%;left:38%">
+      <div class="sr-orb sr-orb-blue" style="width:280px;height:280px;--orb-dur:24s;--orb-delay:-8s"></div>
+    </div>
+
+    <div class="sr-parallax sr-float-tablet-hide" data-parallax="12" style="position:absolute;top:24%;left:44%">
+      <div class="sr-geo-ring" style="width:86px;height:86px;--geo-dur:32s"></div>
+    </div>
+    <div class="sr-parallax sr-float-desktop-only" data-parallax="-16" style="position:absolute;bottom:28%;right:8%">
+      <div class="sr-geo-diamond" style="width:52px;height:52px;transform:rotate(24deg);--float-dur:10s"></div>
+    </div>
+
+    <span class="sr-particle" style="top:18%;left:14%;--p-size:6px;--p-dur:6.5s"></span>
+    <span class="sr-particle cyan" style="top:32%;left:48%;--p-size:5px;--p-dur:7.8s;--p-delay:-2s"></span>
+    <span class="sr-particle sr-float-desktop-only" style="top:64%;left:10%;--p-size:7px;--p-dur:8.2s;--p-delay:-4s"></span>
+    <span class="sr-particle cyan sr-float-desktop-only" style="top:72%;right:14%;--p-size:6px;--p-dur:7.1s;--p-delay:-1s"></span>
+    <span class="sr-particle sr-float-desktop-only" style="top:22%;right:22%;--p-size:5px;--p-dur:6.8s;--p-delay:-3s"></span>
+  </div>
+
+  <div class="public-nav-wrap">
+    <nav class="public-nav" aria-label="Primary">
+      <a class="brand" href="{{ url_for('auth.landing') }}">
+        <span class="brand-mark">S</span>
+        <span>SkillRadar</span>
+      </a>
+      <div class="public-nav-links">
+        <a class="public-nav-link" href="#features">Features</a>
+        <a class="public-nav-link" href="#workflow">How it works</a>
+      </div>
+      <div class="public-nav-actions">
+        <a class="button ghost" href="{{ url_for('auth.login') }}">Log in</a>
+        <a class="button primary" href="{{ url_for('auth.register') }}">
+          <span>Get started</span>
+          {{ icon('arrow-right', 15) }}
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <div class="hero">
+    <div class="sr-page-enter">
+      <span class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        STUDENT SKILL INTELLIGENCE
+      </span>
+      <h1>Know your skills.<br><span>Close the gaps.</span></h1>
+      <p>Discover your career readiness, verify proficiency with targeted quizzes, and turn personalized gap analysis into a structured learning roadmap.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="{{ url_for('auth.register') }}">
+          <span>Build your skill profile</span>
+          {{ icon('arrow-right', 15) }}
+        </a>
+        <a class="button ghost" href="{{ url_for('auth.login') }}">View dashboard</a>
+      </div>
+      <div class="hero-trust">
+        <span class="hero-trust-item">{{ icon('check', 14) }} 40% self + 60% quiz verification</span>
+        <span class="hero-trust-item">{{ icon('check', 14) }} Weighted career matching</span>
+        <span class="hero-trust-item">{{ icon('check', 14) }} Guided roadmaps &amp; projects</span>
+      </div>
+    </div>
+
+    <div class="hero-visual sr-stagger" style="--stagger:2">
+      <div class="hero-float-badge hero-float-badge-1 sr-parallax" data-parallax="14">
+        <div class="sr-float-widget sr-glass sr-float" style="--float-dur:7.2s">
+          <span class="sr-float-widget-icon">{{ icon('skills', 16) }}</span>
+          <div class="sr-float-widget-meta">
+            <strong>4.2 / 5</strong>
+            <span>Sample skill score</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-float-badge hero-float-badge-2 sr-parallax" data-parallax="-15">
+        <span class="sr-skill-badge sr-glass sr-float-reverse" style="--float-dur:6.8s;--float-delay:-1.5s">
+          <span class="sr-skill-badge-icon">{{ icon('sparkles', 12) }}</span>
+          <span>Python</span>
+        </span>
+      </div>
+
+      <div class="hero-float-badge hero-float-badge-3 sr-parallax sr-float-desktop-only" data-parallax="12">
+        <span class="sr-skill-badge sr-glass sr-float" style="--float-dur:8.1s;--float-delay:-3s">
+          <span class="sr-skill-badge-icon cyan">{{ icon('match', 12) }}</span>
+          <span>Machine Learning</span>
+        </span>
+      </div>
+
+      <div class="hero-float-badge hero-float-badge-4 sr-parallax" data-parallax="-12">
+        <div class="sr-float-widget sr-glass sr-float-reverse" style="--float-dur:7.8s;--float-delay:-2s">
+          <span class="sr-float-widget-icon green">{{ icon('award', 16) }}</span>
+          <div class="sr-float-widget-meta">
+            <strong>Milestone #3</strong>
+            <span>Sample roadmap</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-card" id="heroPreviewCard">
+        <div class="hero-card-top">
+          <span class="badge neutral">Interactive preview</span>
+          <div class="hero-preview-tabs" role="tablist" aria-label="Preview career role">
+            <button type="button" class="hero-preview-tab active" data-preview-role="analyst" role="tab" aria-selected="true">Data Analyst</button>
+            <button type="button" class="hero-preview-tab" data-preview-role="backend" role="tab" aria-selected="false">Backend Dev</button>
+            <button type="button" class="hero-preview-tab" data-preview-role="ml" role="tab" aria-selected="false">ML Engineer</button>
+          </div>
+        </div>
+
+        <div class="hero-card-head">
+          <div>
+            <span class="muted" style="font-size:12.5px;font-weight:600;display:block">Career readiness</span>
+            <span id="previewRoleSubtitle" style="font-size:12px;color:var(--muted)">Target: Data Analyst</span>
+          </div>
+          <strong id="previewMatchPct">78%</strong>
+        </div>
+
+        <div class="mock-chart" aria-hidden="true">
+          <div class="mock-bar-col"><div class="mock-bar" data-bar-idx="0" style="height:82%"></div><span class="mock-bar-label" data-bar-lbl="0">Python</span></div>
+          <div class="mock-bar-col"><div class="mock-bar cyan" data-bar-idx="1" style="height:74%"></div><span class="mock-bar-label" data-bar-lbl="1">SQL</span></div>
+          <div class="mock-bar-col"><div class="mock-bar" data-bar-idx="2" style="height:58%"></div><span class="mock-bar-label" data-bar-lbl="2">Stats</span></div>
+          <div class="mock-bar-col"><div class="mock-bar cyan" data-bar-idx="3" style="height:88%"></div><span class="mock-bar-label" data-bar-lbl="3">Viz</span></div>
+          <div class="mock-bar-col"><div class="mock-bar" data-bar-idx="4" style="height:64%"></div><span class="mock-bar-label" data-bar-lbl="4">Git</span></div>
+        </div>
+
+        <div class="mock-skills" id="previewSkillRows">
+          <div class="mock-skill-row"><span>Python Programming</span><span class="badge green">Verified · 4/5</span></div>
+          <div class="mock-skill-row"><span>SQL &amp; Databases</span><span class="badge cyan">On Target · 4/5</span></div>
+          <div class="mock-skill-row"><span>Applied Statistics</span><span class="badge amber">Gap +1 · Priority</span></div>
+        </div>
+      </div>
     </div>
   </div>
+
+  <section class="landing-section" id="features">
+    <div class="landing-section-head" data-reveal>
+      <span class="eyebrow">PLATFORM CAPABILITIES</span>
+      <h2>Built for measurable career readiness</h2>
+      <p>Every rating, quiz attempt, and milestone works together to give you an honest picture of where you stand.</p>
+    </div>
+
+    <div class="landing-badges-caption" data-reveal>Example skills you can benchmark &amp; verify</div>
+    <div class="landing-badges-strip" data-reveal>
+      <span class="sr-skill-badge sr-glass sr-float" style="--float-dur:6.4s">
+        <span class="sr-skill-badge-icon">{{ icon('skills', 12) }}</span>
+        <span>Python</span>
+      </span>
+      <span class="sr-skill-badge sr-glass sr-float-reverse" style="--float-dur:7.2s;--float-delay:-1s">
+        <span class="sr-skill-badge-icon cyan">{{ icon('sparkles', 12) }}</span>
+        <span>Artificial Intelligence</span>
+      </span>
+      <span class="sr-skill-badge sr-glass sr-float" style="--float-dur:7.8s;--float-delay:-2s">
+        <span class="sr-skill-badge-icon">{{ icon('match', 12) }}</span>
+        <span>Machine Learning</span>
+      </span>
+      <span class="sr-skill-badge sr-glass sr-float-reverse" style="--float-dur:6.9s;--float-delay:-2.5s">
+        <span class="sr-skill-badge-icon green">{{ icon('roadmap', 12) }}</span>
+        <span>Data Structures</span>
+      </span>
+      <span class="sr-skill-badge sr-glass sr-float" style="--float-dur:7.5s;--float-delay:-1.2s">
+        <span class="sr-skill-badge-icon amber">{{ icon('assessment', 12) }}</span>
+        <span>Problem Solving</span>
+      </span>
+      <span class="sr-skill-badge sr-glass sr-float-reverse" style="--float-dur:8.2s;--float-delay:-3s">
+        <span class="sr-skill-badge-icon cyan">{{ icon('profile', 12) }}</span>
+        <span>Communication</span>
+      </span>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature-card" data-reveal style="--reveal-delay:0">
+        <div class="feature-icon">{{ icon('assessment', 20) }}</div>
+        <h3>Verified Skill Intelligence</h3>
+        <p>Combine 1–5 self-assessments with timed multiple-choice skill quizzes using a transparent 40% self + 60% quiz verification model.</p>
+      </article>
+
+      <article class="feature-card" data-reveal style="--reveal-delay:1">
+        <div class="feature-icon cyan">{{ icon('match', 20) }}</div>
+        <h3>Weighted Career Benchmarking</h3>
+        <p>Compare your skill profile against target role requirements using weighted compatibility scoring and interactive radar visualizations.</p>
+      </article>
+
+      <article class="feature-card" data-reveal style="--reveal-delay:2">
+        <div class="feature-icon green">{{ icon('roadmap', 20) }}</div>
+        <h3>Actionable Roadmaps &amp; Projects</h3>
+        <p>Automatically prioritize high-impact skill gaps into trackable learning milestones and hands-on portfolio projects.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="landing-section" id="workflow" style="padding-top:16px">
+    <div class="landing-section-head" data-reveal>
+      <span class="eyebrow">HOW IT WORKS</span>
+      <h2>From self-reflection to job readiness</h2>
+      <p>A focused three-step workflow designed for students preparing for technical interviews and internships.</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature-card" data-reveal style="--reveal-delay:0">
+        <span class="badge neutral mb-16" style="margin-bottom:12px">Step 1</span>
+        <h3>Select a target career</h3>
+        <p>Pick your target engineering or analytics role to load required skill benchmarks and priority weights.</p>
+      </article>
+      <article class="feature-card" data-reveal style="--reveal-delay:1">
+        <span class="badge cyan mb-16" style="margin-bottom:12px">Step 2</span>
+        <h3>Assess &amp; verify skills</h3>
+        <p>Rate your confidence and take verification quizzes to turn provisional scores into verified proficiency levels.</p>
+      </article>
+      <article class="feature-card" data-reveal style="--reveal-delay:2">
+        <span class="badge green mb-16" style="margin-bottom:12px">Step 3</span>
+        <h3>Execute your roadmap</h3>
+        <p>Close priority gaps step by step with curated learning milestones and portfolio projects matched to your gaps.</p>
+      </article>
+    </div>
+
+    <div class="landing-cta-band mt-20" style="margin-top:48px" data-reveal>
+      <div>
+        <h2>Ready to map your skill radar?</h2>
+        <p>Create your free student profile in under a minute and benchmark your readiness today.</p>
+      </div>
+      <div class="cluster">
+        <a class="button ghost" href="{{ url_for('auth.login') }}">Log in</a>
+        <a class="button primary" href="{{ url_for('auth.register') }}">
+          <span>Create free account</span>
+          {{ icon('arrow-right', 15) }}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="landing-footer">
+    <span class="brand" style="font-size:15px"><span class="brand-mark" style="width:26px;height:26px;font-size:13px;border-radius:7px">S</span><span>SkillRadar</span></span>
+    <span>Student Skill Intelligence Platform</span>
+  </footer>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const presets = {
+    analyst: {
+      subtitle: "Target: Data Analyst",
+      pct: "78%",
+      bars: [82, 74, 58, 88, 64],
+      labels: ["Python", "SQL", "Stats", "Viz", "Git"],
+      rows: [
+        ["Python Programming", "Verified · 4/5", "green"],
+        ["SQL & Databases", "On Target · 4/5", "cyan"],
+        ["Applied Statistics", "Gap +1 · Priority", "amber"]
+      ]
+    },
+    backend: {
+      subtitle: "Target: Backend Developer",
+      pct: "84%",
+      bars: [90, 82, 78, 66, 86],
+      labels: ["APIs", "SQL", "Python", "Docker", "Git"],
+      rows: [
+        ["REST API Design", "Verified · 5/5", "green"],
+        ["SQL & Databases", "On Target · 4/5", "cyan"],
+        ["Cloud & Containers", "Gap +1 · Priority", "amber"]
+      ]
+    },
+    ml: {
+      subtitle: "Target: ML Engineer",
+      pct: "71%",
+      bars: [84, 68, 72, 60, 76],
+      labels: ["Python", "Math", "ML", "MLOps", "Data"],
+      rows: [
+        ["Python Programming", "Verified · 4/5", "green"],
+        ["Machine Learning", "Provisional · 4/5", "cyan"],
+        ["Model Deployment", "Gap +2 · Priority", "amber"]
+      ]
+    }
+  };
+
+  const tabs = document.querySelectorAll("[data-preview-role]");
+  const subtitle = document.getElementById("previewRoleSubtitle");
+  const pct = document.getElementById("previewMatchPct");
+  const rowsWrap = document.getElementById("previewSkillRows");
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const key = tab.getAttribute("data-preview-role");
+      const data = presets[key];
+      if (!data) return;
+
+      tabs.forEach((t) => {
+        t.classList.remove("active");
+        t.setAttribute("aria-selected", "false");
+      });
+      tab.classList.add("active");
+      tab.setAttribute("aria-selected", "true");
+
+      if (subtitle) subtitle.textContent = data.subtitle;
+      if (pct) pct.textContent = data.pct;
+
+      data.bars.forEach((h, idx) => {
+        const bar = document.querySelector(`[data-bar-idx="${idx}"]`);
+        const lbl = document.querySelector(`[data-bar-lbl="${idx}"]`);
+        if (bar) bar.style.height = `${h}%`;
+        if (lbl) lbl.textContent = data.labels[idx];
+      });
+
+      if (rowsWrap) {
+        rowsWrap.innerHTML = data.rows.map(([name, badge, tone]) =>
+          `<div class="mock-skill-row"><span>${name}</span><span class="badge ${tone}">${badge}</span></div>`
+        ).join("");
+      }
+    });
+  });
+})();
+</script>
 {% endblock %}
